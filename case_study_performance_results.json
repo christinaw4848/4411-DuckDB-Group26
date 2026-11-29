@@ -1,0 +1,50 @@
+{
+  "Q2": {
+    "DuckDB": {
+      "ms": 19.146210001781583,
+      "cpu_ms": 20.3125,
+      "peak_mem_mb": 27.0,
+      "temp_disk_mb": null,
+      "intermediate_rows": 5792
+    },
+    "SQLite": {
+      "ms": 4232.565099990461,
+      "cpu_ms": 4085.9375,
+      "peak_mem_mb": null,
+      "temp_disk_mb": null,
+      "intermediate_rows": null
+    }
+  },
+  "Q11": {
+    "DuckDB": {
+      "ms": 38.787880004383624,
+      "cpu_ms": 37.5,
+      "peak_mem_mb": 6.0,
+      "temp_disk_mb": null,
+      "intermediate_rows": 186861
+    },
+    "SQLite": {
+      "ms": 4478.163380001206,
+      "cpu_ms": 4395.3125,
+      "peak_mem_mb": null,
+      "temp_disk_mb": null,
+      "intermediate_rows": null
+    }
+  },
+  "Q16": {
+    "DuckDB": {
+      "ms": 51.83602999895811,
+      "cpu_ms": 51.5625,
+      "peak_mem_mb": 17.0,
+      "temp_disk_mb": null,
+      "intermediate_rows": 926076
+    },
+    "SQLite": {
+      "ms": 495.5117099918425,
+      "cpu_ms": 467.1875,
+      "peak_mem_mb": null,
+      "temp_disk_mb": null,
+      "intermediate_rows": null
+    }
+  }
+}

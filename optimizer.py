@@ -12,6 +12,7 @@ import tempfile
 
 TABLE = "players"
 
+# Helper function to get all built-in DuckDB optimizers except the ones specified
 def get_all_optimizers_except(db: duckdb.DuckDBPyConnection, allowed: list[str]) -> str:
     if not allowed:
         return db.sql("SELECT string_agg(name, ',') FROM duckdb_optimizers()").fetchall()[0][0]
@@ -22,6 +23,7 @@ def get_all_optimizers_except(db: duckdb.DuckDBPyConnection, allowed: list[str])
         WHERE name NOT IN ({allowed_str})
     """).fetchall()[0][0]
     
+# Analyze query performance with and without specified optimizers enabled
 def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
     db = duckdb.connect("soccer_database.duckdb", read_only=True)
 
@@ -35,7 +37,7 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
         db.execute(f"SET disabled_optimizers = '{disabled_optimizers}';")
 
     db.execute("PRAGMA explain_output = 'optimized_only';")    
-    plan = db.sql(f"EXPLAIN {sql}").fetchall()[0][1]
+    plan = db.sql(f"EXPLAIN ANALYZE {sql}").fetchall()[0][1]
 
     # Measure execution time
     db.execute(sql).fetchall()  # Warm-up run
@@ -107,7 +109,7 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
         "intermediate_rows": int(intermediate_rows),
     }
 
-
+# Print performance results for a given query, comparing measurements before and after enabling specific optimizers
 def print_results(title: str, sql: str, after_optimizers):
     print("=" * 50)
     print(f"Test: {title}")
