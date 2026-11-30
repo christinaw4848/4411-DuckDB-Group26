@@ -4,6 +4,7 @@ import random
 import sqlite3
 import statistics
 import time
+import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import duckdb
@@ -53,22 +54,13 @@ def change(dbs, sql):
 
 #create identical tables
 def load(dbs, table, rows):
-    for engine, db in dbs.items():
+    for db in dbs.values():
         db.execute(f'CREATE TABLE {table} {SCHEMA}')
-        if engine == 'DuckDB':
-            import csv
-            import tempfile
-            with tempfile.TemporaryDirectory() as folder:
-                path = Path(folder) / 'rows.csv'
-                with path.open('w', newline='', encoding='utf-8') as f:
-                    csv.writer(f).writerows(rows)
-                db.execute(f'COPY {table} FROM ? (HEADER false, NULLSTR \'\')', [str(path)])
-        else:
-            db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)', rows)
+        db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)',\rows)
         db.commit()
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument('--source', type=Path, default=BASE / 'soccer_database.duckdb')
     parser.add_argument('--scale', type=int, default=20)
     parser.add_argument('--runs', type=int, default=10)
