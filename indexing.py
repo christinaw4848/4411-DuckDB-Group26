@@ -1,10 +1,9 @@
-#
+    #
 import argparse
 import random
 import sqlite3
 import statistics
 import time
-import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import duckdb
@@ -21,7 +20,7 @@ def timed_query(db, query, runs):
     for _ in range(runs):
         start = time.perf_counter()
         db.execute(query).fetchall()
-        #elapsed time in seconds
+        #elapsed time in milliseconds
         times.append((time.perf_counter() - start) * 1000)
     #median used because it's less affected by outliers
     return statistics.median(times), expected
@@ -48,6 +47,7 @@ def compare(dbs, title, query, runs, plans):
 def change(dbs, sql):
     for engine, db in dbs.items():
         start = time.perf_counter()
+        db.execute('BEGIN TRANSACTION')
         db.execute(sql)
         db.commit()
         print(f'{engine:8} {(time.perf_counter()-start)*1000:10.2f} ms | {sql}')
@@ -56,7 +56,7 @@ def change(dbs, sql):
 def load(dbs, table, rows):
     for db in dbs.values():
         db.execute(f'CREATE TABLE {table} {SCHEMA}')
-        db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)',\rows)
+        db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)', rows)
         db.commit()
 
 def main():
@@ -72,15 +72,20 @@ def main():
         original = source.execute(f'SELECT {COLUMNS} FROM players ORDER BY player_id, match_id').fetchall()
     if not original:
         raise ValueError('players table is empty')
+    #scaled version of dataset, new identifier number created to account for duplicate original id numbers
     rows = [(i+1, *r) for i, r in enumerate(original * args.scale)]
+    #scramble with a fixed seed for reproducibility
     random.Random(42).shuffle(rows)
+    #separate sorted version
     sorted_rows = sorted(rows, key=lambda r: (r[5] is None, r[5] or 0, r[0]))
+    multi_rows = sorted(rows, key=lambda r: (r[4] is None, r[4] or 0, r[5] is None, r[5] or 0, r[0]))
     print(f'DuckDB {duckdb.__version__}; SQLite {sqlite3.sqlite_version}; {len(rows):,} rows per table')
-    print('Median warm-query latency; milliseconds; temporary on-disk databases')
+    print('Median query latency; milliseconds; temporary on-disk databases')
     with TemporaryDirectory() as folder:
         with duckdb.connect(str(Path(folder)/'bench.duckdb')) as duck:
             sqlite = sqlite3.connect(Path(folder)/'bench.db')
             try:
+                #Restrict DuckDB to one thread
                 duck.execute('SET threads = 1')
                 sqlite.execute('PRAGMA automatic_index = OFF')
                 dbs = {'DuckDB': duck, 'SQLite': sqlite}
@@ -88,55 +93,106 @@ def main():
                 load(dbs, 'players_sorted', sorted_rows)
                 for db in dbs.values():
                     db.execute('ANALYZE')
+                    db.commit()
                 #wrapper function for convenience
                 def test(title, sql):
                     compare(dbs, title, sql, args.runs, not args.no_plans)
-                print('\n=== 1. Min-max: physical ordering, no explicit indexes ===')
+                n = len(rows)
+                def heading(title):
+                    print('\n=== ' + title + ' ===')
+                #test a query before and after using an index
+                def indexed(title, query, definition):
+                    test(title + ': baseline', query)
+                    change(dbs, 'CREATE INDEX idx_test ON players_random(' + definition + ')')
+                    test(title + ': indexed', query)
+                    change(dbs, 'DROP INDEX idx_test')
+
+                heading('1. Zonemaps and physical ordering')
                 ranges = [(1000000, 2000000), (1000000, 10000000), (1000000, 100000000)]
                 for low, high in ranges:
                     for table in ('players_random', 'players_sorted'):
-                        test(f'{table}: {low:,} to {high:,}', f'SELECT COUNT(*) FROM {table} WHERE market_value_eur BETWEEN {low} AND {high}')
-                print('\n=== 2. Range indexes ===')
-                change(dbs, 'CREATE INDEX idx_value ON players_random(market_value_eur)')
-                for low, high in ranges:
-                    test('Indexed range', f'SELECT COUNT(*) FROM players_random WHERE market_value_eur BETWEEN {low} AND {high}')
-                change(dbs, 'DROP INDEX idx_value')
-                print('\n=== 3. ART vs B-tree point lookup ===')
-                point = f'SELECT player_name, goals FROM players_random WHERE record_id = {len(rows)//2 or 1}'
-                test('Without index', point)
-                change(dbs, 'CREATE INDEX idx_record ON players_random(record_id)')
-                test('With index', point)
-                change(dbs, 'DROP INDEX idx_record')
-                player = str(original[0][0]).replace("'", "''")
-                selective = f"SELECT COUNT(*) FROM players_random WHERE player_id = '{player}'"
-                broad = "SELECT COUNT(*) FROM players_random WHERE team = 'Spain'"
-                for col, sql in [('player_id', selective), ('team', broad)]:
-                    test(f'{col}: without index', sql)
-                    change(dbs, f'CREATE INDEX idx_selectivity ON players_random({col})')
-                    test(f'{col}: with index', sql)
-                    change(dbs, 'DROP INDEX idx_selectivity')
-                print('\n=== 4. Composite index ===')
-                composite = "SELECT COUNT(*) FROM players_random WHERE team = 'Spain' AND age BETWEEN 25 AND 28"
-                test('Without index', composite)
-                change(dbs, 'CREATE INDEX idx_composite ON players_random(team, age)')
-                test('With composite index', composite)
-                change(dbs, 'DROP INDEX idx_composite')
-                print('\n=== 5. Expression index ===')
-                expression = "SELECT COUNT(*) FROM players_random WHERE lower(player_id) = '" + player.lower() + "'"
-                test('Without index', expression)
-                change(dbs, 'CREATE INDEX idx_expression ON players_random(lower(player_id))')
-                test('With expression index', expression)
-                change(dbs, 'DROP INDEX idx_expression')
-                print('\n=== 6. Bulk insertion, with and without index ===')
+                        test(f'{table}: {low:,} to {high:,}',f'SELECT COUNT(*) FROM {table} WHERE market_value_eur BETWEEN {low} AND {high}')
+
+                heading('2. Zonemaps on multiple columns')
+                load(dbs, 'players_multi', multi_rows)
+                for predicate in ('age BETWEEN 25 AND 28','market_value_eur BETWEEN 1000000 AND 10000000','age BETWEEN 25 AND 28 AND market_value_eur BETWEEN 1000000 AND 10000000'):
+                    for table in ('players_random', 'players_sorted', 'players_multi'):
+                        test(table, f'SELECT COUNT(*) FROM {table} WHERE {predicate}')
+                change(dbs, 'DROP TABLE players_multi')
+
+                heading('3. Point lookup and equality selectivity')
+                point = f'SELECT player_name, goals FROM players_random WHERE record_id = {max(1,n//2)}'
+                indexed('point lookup', point, 'record_id')
+                for col in ('player_id', 'team'):
+                    frequencies = duck.execute(f'SELECT {col}, COUNT(*) AS c FROM players_random WHERE {col} IS NOT NULL GROUP BY {col} ORDER BY c, {col}').fetchall()
+                    if not frequencies:
+                        continue
+                    for value, count in dict.fromkeys((frequencies[0], frequencies[-1])):
+                        literal = "'" + str(value).replace("'", "''") + "'"
+                        indexed(f'{col}: {count/n:.4%} selectivity',f'SELECT COUNT(*) FROM players_random WHERE {col} = {literal}', col)
+
+                heading('4. Range selectivity')
+                queries = []
+                for fraction in (0.0001, 0.001, 0.01, 0.1, 0.5):
+                    k = max(1, int(n * fraction))
+                    queries.append((f'{k/n:.4%} of rows', f'SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND {k}'))
+                for title, query in queries:
+                    test(title + ': baseline', query)
+                change(dbs, 'CREATE INDEX idx_test ON players_random(record_id)')
+                for title, query in queries:
+                    test(title + ': indexed', query)
+                change(dbs, 'DROP INDEX idx_test')
+
+                heading('5. Index scan')
+                #eligible index
+                indexed('Single-column',f'SELECT player_name, goals FROM players_random WHERE record_id = {max(1, n//2)}','record_id')
+                team = duck.execute('SELECT team FROM players_random WHERE team IS NOT NULL GROUP BY team ORDER BY COUNT(*) DESC, team LIMIT 1').fetchone()
+                #non eligible indexes
+                if team:
+                    literal = "'" + team[0].replace("'", "''") + "'"
+                    indexed('Composite', f'SELECT COUNT(*) FROM players_random WHERE team = {literal} AND age BETWEEN 25 AND 28', 'team, age')
+                player = duck.execute('SELECT lower(player_id) FROM players_random WHERE player_id IS NOT NULL ORDER BY record_id LIMIT 1').fetchone()
+                if player:
+                    literal = "'" + player[0].replace("'", "''") + "'"
+                    indexed('Expression', f'SELECT COUNT(*) FROM players_random WHERE lower(player_id) = {literal}', 'lower(player_id)')
+
+                heading('6. Covering indexes')
+                query = f'SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND {max(1,n//100)} ORDER BY record_id'
+                test('Baseline', query)
+                for definition in ('player_name', 'record_id, player_name, goals'):
+                    change(dbs, f'CREATE INDEX idx_test ON players_random({definition})')
+                    test(definition, query)
+                    change(dbs, 'DROP INDEX idx_test')
+
+                heading('7. Automatic indexes and joins')
                 for db in dbs.values():
-                    db.execute(f'CREATE TABLE insert_source {SCHEMA}')
-                    db.execute('INSERT INTO insert_source SELECT record_id + ' + str(len(rows)) + ', ' + COLUMNS + ' FROM players_random WHERE record_id <= 10000')
-                    for table in ('insert_plain', 'insert_indexed'):
-                        db.execute(f'CREATE TABLE {table} AS SELECT * FROM players_random')
-                    db.execute('CREATE INDEX idx_insert ON insert_indexed(record_id)')
+                    db.execute(f'CREATE TABLE lookup_ids AS SELECT record_id FROM players_random WHERE record_id <= {min(5000,n)}')
                     db.commit()
-                for table in ('insert_plain', 'insert_indexed'):
-                    change(dbs, f'INSERT INTO {table} SELECT * FROM insert_source')
+                join = 'SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id'
+                test('Automatic indexes OFF', join)
+                sqlite.execute('PRAGMA automatic_index = ON')
+                test('SQLite automatic indexes ON', join)
+                duck.execute('CREATE INDEX idx_test ON players_random(record_id)')
+                test('SQLite automatic index vs DuckDB explicit index', join)
+                duck.execute('DROP INDEX idx_test')
+                sqlite.execute('PRAGMA automatic_index = OFF')
+                change(dbs, 'CREATE INDEX idx_test ON players_random(record_id)')
+                test('Explicit join index', join)
+                change(dbs, 'DROP INDEX idx_test')
+                change(dbs, 'DROP TABLE lookup_ids')
+
+                heading('8. Index maintenance')
+                k = min(10000,n)
+                for db in dbs.values():
+                    for table in ('write_plain', 'write_indexed'):
+                        db.execute(f'CREATE TABLE {table} AS SELECT * FROM players_random')
+                    db.commit()
+                change(dbs, 'CREATE INDEX idx_write ON write_indexed(record_id)')
+                for table in ('write_plain', 'write_indexed'):
+                    change(dbs, f'INSERT INTO {table} SELECT record_id + {n}, {COLUMNS} FROM players_random WHERE record_id <= {k}')
+                    change(dbs, f'UPDATE {table} SET record_id = record_id + {2*n} WHERE record_id > {n}')
+                    change(dbs, f'DELETE FROM {table} WHERE record_id > {2*n}')
+                    test('Final row count: ' + table, f'SELECT COUNT(*) FROM {table}')
             finally:
                 sqlite.close()
 
