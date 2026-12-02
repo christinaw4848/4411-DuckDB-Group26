@@ -77,8 +77,7 @@ def main():
     #scramble with a fixed seed for reproducibility
     random.Random(42).shuffle(rows)
     #separate sorted version
-    sorted_rows = sorted(rows, key=lambda r: (r[5] is None, r[5] or 0, r[0]))
-    multi_rows = sorted(rows, key=lambda r: (r[4] is None, r[4] or 0, r[5] is None, r[5] or 0, r[0]))
+    multi_rows = sorted(rows,key=lambda r: (r[5] is None,r[5] or 0,r[4] is None,r[4] or 0,r[0]))
     print(f'DuckDB {duckdb.__version__}; SQLite {sqlite3.sqlite_version}; {len(rows):,} rows per table')
     print('Median query latency; milliseconds; temporary on-disk databases')
     with TemporaryDirectory() as folder:
@@ -90,7 +89,7 @@ def main():
                 sqlite.execute('PRAGMA automatic_index = OFF')
                 dbs = {'DuckDB': duck, 'SQLite': sqlite}
                 load(dbs, 'players_random', rows)
-                load(dbs, 'players_sorted', sorted_rows)
+                load(dbs, 'players_sorted', multi_rows)
                 for db in dbs.values():
                     db.execute('ANALYZE')
                     db.commit()
@@ -114,11 +113,9 @@ def main():
                         test(f'{table}: {low:,} to {high:,}',f'SELECT COUNT(*) FROM {table} WHERE market_value_eur BETWEEN {low} AND {high}')
 
                 heading('2. Zonemaps on multiple columns')
-                load(dbs, 'players_multi', multi_rows)
                 for predicate in ('age BETWEEN 25 AND 28','market_value_eur BETWEEN 1000000 AND 10000000','age BETWEEN 25 AND 28 AND market_value_eur BETWEEN 1000000 AND 10000000'):
-                    for table in ('players_random', 'players_sorted', 'players_multi'):
+                    for table in ('players_random', 'players_sorted'):
                         test(table, f'SELECT COUNT(*) FROM {table} WHERE {predicate}')
-                change(dbs, 'DROP TABLE players_multi')
 
                 heading('3. Point lookup and equality selectivity')
                 point = f'SELECT player_name, goals FROM players_random WHERE record_id = {max(1,n//2)}'
