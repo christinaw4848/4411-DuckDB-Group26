@@ -1120,8 +1120,8 @@ DuckDB   median time      4.14 ms | DROP TABLE lookup_ids
 SQLite   median time      4.76 ms | DROP TABLE lookup_ids
 
 === 8. Index maintenance ===
-DuckDB   median time    613.74 ms | CREATE INDEX idx_write ON write_indexed(record_id)
-SQLite   median time    783.29 ms | CREATE INDEX idx_write ON write_indexed(record_id)
+DuckDB   median time    613.74 ms | CREATE INDEX idx_write ON write_plain(record_id)
+SQLite   median time    783.29 ms | CREATE INDEX idx_write ON write_plain(record_id)
 DuckDB   median time     53.73 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
 SQLite   median time    130.81 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
 DuckDB   median time     10.19 ms | UPDATE write_plain SET record_id = record_id + 2184000 WHERE record_id > 1092000
