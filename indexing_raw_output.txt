@@ -15,7 +15,7 @@ Completed in 0.94 seconds
 
 players_random: 1,000,000 to 2,000,000
 SELECT COUNT(*) FROM players_random WHERE market_value_eur BETWEEN 1000000 AND 2000000
-DuckDB       6.0663 ms | result: [(54020,)]
+DuckDB   median time    6.0663 ms | result: [(54020,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0081s │
 ╰─────────────────────╯
@@ -32,12 +32,12 @@ DuckDB       6.0663 ms | result: [(54020,)]
 │ 54,020 rows                                                     0µs │
 ╰─────────────────────────────────────────────────────────────────────╯
 
-SQLite      79.7823 ms | result: [(54020,)]
+SQLite   median time   79.7823 ms | result: [(54020,)]
 SCAN players_random
 
 players_sorted: 1,000,000 to 2,000,000
 SELECT COUNT(*) FROM players_sorted WHERE market_value_eur BETWEEN 1000000 AND 2000000
-DuckDB       0.7691 ms | result: [(54020,)]
+DuckDB   median time    0.7691 ms | result: [(54020,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0008s │
 ╰─────────────────────╯
@@ -54,12 +54,12 @@ DuckDB       0.7691 ms | result: [(54020,)]
 │ 54,020 rows                                                     0µs │
 ╰─────────────────────────────────────────────────────────────────────╯
 
-SQLite      75.2573 ms | result: [(54020,)]
+SQLite   median time   75.2573 ms | result: [(54020,)]
 SCAN players_sorted
 
 players_random: 1,000,000 to 10,000,000
 SELECT COUNT(*) FROM players_random WHERE market_value_eur BETWEEN 1000000 AND 10000000
-DuckDB       5.7796 ms | result: [(529720,)]
+DuckDB   median time    5.7796 ms | result: [(529720,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0071s │
 ╰─────────────────────╯
@@ -76,12 +76,12 @@ DuckDB       5.7796 ms | result: [(529720,)]
 │ 529,720 rows                                                  10.0ms │
 ╰──────────────────────────────────────────────────────────────────────╯
 
-SQLite      83.8390 ms | result: [(529720,)]
+SQLite   median time   83.8390 ms | result: [(529720,)]
 SCAN players_random
 
 players_sorted: 1,000,000 to 10,000,000
 SELECT COUNT(*) FROM players_sorted WHERE market_value_eur BETWEEN 1000000 AND 10000000
-DuckDB       1.4377 ms | result: [(529720,)]
+DuckDB   median time    1.4377 ms | result: [(529720,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0020s │
 ╰─────────────────────╯
@@ -98,12 +98,12 @@ DuckDB       1.4377 ms | result: [(529720,)]
 │ 529,720 rows                                                     0µs │
 ╰──────────────────────────────────────────────────────────────────────╯
 
-SQLite      81.9563 ms | result: [(529720,)]
+SQLite   median time   81.9563 ms | result: [(529720,)]
 SCAN players_sorted
 
 players_random: 1,000,000 to 100,000,000
 SELECT COUNT(*) FROM players_random WHERE market_value_eur BETWEEN 1000000 AND 100000000
-DuckDB       6.4915 ms | result: [(1059860,)]
+DuckDB   median time    6.4915 ms | result: [(1059860,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0055s │
 ╰─────────────────────╯
@@ -120,12 +120,12 @@ DuckDB       6.4915 ms | result: [(1059860,)]
 │ 1,059,860 rows                                                    0µs │
 ╰───────────────────────────────────────────────────────────────────────╯
 
-SQLite      89.9752 ms | result: [(1059860,)]
+SQLite   median time   89.9752 ms | result: [(1059860,)]
 SCAN players_random
 
 players_sorted: 1,000,000 to 100,000,000
 SELECT COUNT(*) FROM players_sorted WHERE market_value_eur BETWEEN 1000000 AND 100000000
-DuckDB       2.5060 ms | result: [(1059860,)]
+DuckDB   median time    2.5060 ms | result: [(1059860,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0030s │
 ╰─────────────────────╯
@@ -142,14 +142,14 @@ DuckDB       2.5060 ms | result: [(1059860,)]
 │ 1,059,860 rows                                                    0µs │
 ╰───────────────────────────────────────────────────────────────────────╯
 
-SQLite      80.5377 ms | result: [(1059860,)]
+SQLite   median time   80.5377 ms | result: [(1059860,)]
 SCAN players_sorted
 
 === 2. Zonemaps on multiple columns ===
 
 players_random
 SELECT COUNT(*) FROM players_random WHERE age BETWEEN 25 AND 28
-DuckDB       3.7307 ms | result: [(386320,)]
+DuckDB   median time    3.7307 ms | result: [(386320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0057s │
 ╰─────────────────────╯
@@ -165,12 +165,12 @@ DuckDB       3.7307 ms | result: [(386320,)]
 │ 386,320 rows                     0µs │
 ╰──────────────────────────────────────╯
 
-SQLite      96.5846 ms | result: [(386320,)]
+SQLite   median time   96.5846 ms | result: [(386320,)]
 SCAN players_random
 
 players_sorted
 SELECT COUNT(*) FROM players_sorted WHERE age BETWEEN 25 AND 28
-DuckDB       6.9606 ms | result: [(386320,)]
+DuckDB   median time    6.9606 ms | result: [(386320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0052s │
 ╰─────────────────────╯
@@ -213,7 +213,7 @@ SCAN players_random
 
 players_sorted
 SELECT COUNT(*) FROM players_sorted WHERE market_value_eur BETWEEN 1000000 AND 10000000
-DuckDB       2.7439 ms | result: [(529720,)]
+DuckDB   median time    2.7439 ms | result: [(529720,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0019s │
 ╰─────────────────────╯
@@ -258,7 +258,7 @@ SCAN players_random
 
 players_sorted
 SELECT COUNT(*) FROM players_sorted WHERE age BETWEEN 25 AND 28 AND market_value_eur BETWEEN 1000000 AND 10000000
-DuckDB       4.5046 ms | result: [(186800,)]
+DuckDB   median time    4.5046 ms | result: [(186800,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0055s │
 ╰─────────────────────╯
@@ -283,7 +283,7 @@ SCAN players_sorted
 
 point lookup: baseline
 SELECT player_name, goals FROM players_random WHERE record_id = 546000
-DuckDB       6.4315 ms | result: [('Mothobi Mvala', 0)]
+DuckDB   median time    6.4315 ms | result: [('Mothobi Mvala', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0027s │
 ╰─────────────────────╯
@@ -298,12 +298,12 @@ DuckDB       6.4315 ms | result: [('Mothobi Mvala', 0)]
 
 SQLite     114.3938 ms | result: [('Mothobi Mvala', 0)]
 SCAN players_random
-DuckDB       629.66 ms | CREATE INDEX idx_test ON players_random(record_id)
-SQLite       928.24 ms | CREATE INDEX idx_test ON players_random(record_id)
+DuckDB   median time    629.66 ms | CREATE INDEX idx_test ON players_random(record_id)
+SQLite   median time    928.24 ms | CREATE INDEX idx_test ON players_random(record_id)
 
 point lookup: indexed
 SELECT player_name, goals FROM players_random WHERE record_id = 546000
-DuckDB       0.5006 ms | result: [('Mothobi Mvala', 0)]
+DuckDB   median time    0.5006 ms | result: [('Mothobi Mvala', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0006s │
 ╰─────────────────────╯
@@ -316,14 +316,14 @@ DuckDB       0.5006 ms | result: [('Mothobi Mvala', 0)]
 │ 1 row                        0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.0288 ms | result: [('Mothobi Mvala', 0)]
+SQLite   median time    0.0288 ms | result: [('Mothobi Mvala', 0)]
 SEARCH players_random USING INDEX idx_test (record_id=?)
-DuckDB         2.88 ms | DROP INDEX idx_test
-SQLite        28.73 ms | DROP INDEX idx_test
+DuckDB   median time      2.88 ms | DROP INDEX idx_test
+SQLite   median time     28.73 ms | DROP INDEX idx_test
 
 player_id: 0.0604% selectivity: baseline
 SELECT COUNT(*) FROM players_random WHERE player_id = 'P00313'
-DuckDB       7.8728 ms | result: [(660,)]
+DuckDB   median time    7.8728 ms | result: [(660,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0055s │
 ╰─────────────────────╯
@@ -341,12 +341,12 @@ DuckDB       7.8728 ms | result: [(660,)]
 
 SQLite     148.3732 ms | result: [(660,)]
 SCAN players_random
-DuckDB       848.54 ms | CREATE INDEX idx_test ON players_random(player_id)
-SQLite       970.75 ms | CREATE INDEX idx_test ON players_random(player_id)
+DuckDB   median time    848.54 ms | CREATE INDEX idx_test ON players_random(player_id)
+SQLite   median time    970.75 ms | CREATE INDEX idx_test ON players_random(player_id)
 
 player_id: 0.0604% selectivity: indexed
 SELECT COUNT(*) FROM players_random WHERE player_id = 'P00313'
-DuckDB       2.5750 ms | result: [(660,)]
+DuckDB   median time    2.5750 ms | result: [(660,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0024s │
 ╰─────────────────────╯
@@ -362,14 +362,14 @@ DuckDB       2.5750 ms | result: [(660,)]
 │ 660 rows                     0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.1422 ms | result: [(660,)]
+SQLite   median time    0.1422 ms | result: [(660,)]
 SEARCH players_random USING COVERING INDEX idx_test (player_id=?)
-DuckDB         5.78 ms | DROP INDEX idx_test
-SQLite        42.24 ms | DROP INDEX idx_test
+DuckDB   median time      5.78 ms | DROP INDEX idx_test
+SQLite   median time     42.24 ms | DROP INDEX idx_test
 
 player_id: 0.1209% selectivity: baseline
 SELECT COUNT(*) FROM players_random WHERE player_id = 'P00962'
-DuckDB       9.2342 ms | result: [(1320,)]
+DuckDB   median time    9.2342 ms | result: [(1320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0093s │
 ╰─────────────────────╯
@@ -387,12 +387,12 @@ DuckDB       9.2342 ms | result: [(1320,)]
 
 SQLite     150.1173 ms | result: [(1320,)]
 SCAN players_random
-DuckDB       972.90 ms | CREATE INDEX idx_test ON players_random(player_id)
-SQLite      1006.19 ms | CREATE INDEX idx_test ON players_random(player_id)
+DuckDB   median time    972.90 ms | CREATE INDEX idx_test ON players_random(player_id)
+SQLite   median time   1006.19 ms | CREATE INDEX idx_test ON players_random(player_id)
 
 player_id: 0.1209% selectivity: indexed
 SELECT COUNT(*) FROM players_random WHERE player_id = 'P00962'
-DuckDB       3.9319 ms | result: [(1320,)]
+DuckDB   median time    3.9319 ms | result: [(1320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0038s │
 ╰─────────────────────╯
@@ -408,14 +408,14 @@ DuckDB       3.9319 ms | result: [(1320,)]
 │ 1,320 rows                   0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.1578 ms | result: [(1320,)]
+SQLite   median time    0.1578 ms | result: [(1320,)]
 SEARCH players_random USING COVERING INDEX idx_test (player_id=?)
-DuckDB         5.64 ms | DROP INDEX idx_test
-SQLite        34.73 ms | DROP INDEX idx_test
+DuckDB   median time      5.64 ms | DROP INDEX idx_test
+SQLite   median time     34.73 ms | DROP INDEX idx_test
 
 team: 1.5714% selectivity: baseline
 SELECT COUNT(*) FROM players_random WHERE team = 'Austria'
-DuckDB       6.1576 ms | result: [(17160,)]
+DuckDB   median time    6.1576 ms | result: [(17160,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0057s │
 ╰─────────────────────╯
@@ -433,12 +433,12 @@ DuckDB       6.1576 ms | result: [(17160,)]
 
 SQLite     157.9395 ms | result: [(17160,)]
 SCAN players_random
-DuckDB       785.82 ms | CREATE INDEX idx_test ON players_random(team)
-SQLite       889.76 ms | CREATE INDEX idx_test ON players_random(team)
+DuckDB   median time    785.82 ms | CREATE INDEX idx_test ON players_random(team)
+SQLite   median time    889.76 ms | CREATE INDEX idx_test ON players_random(team)
 
 team: 1.5714% selectivity: indexed
 SELECT COUNT(*) FROM players_random WHERE team = 'Austria'
-DuckDB       7.5740 ms | result: [(17160,)]
+DuckDB   median time    7.5740 ms | result: [(17160,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0091s │
 ╰─────────────────────╯
@@ -454,14 +454,14 @@ DuckDB       7.5740 ms | result: [(17160,)]
 │ 17,160 rows               10.0ms │
 ╰──────────────────────────────────╯
 
-SQLite       0.9717 ms | result: [(17160,)]
+SQLite   median time    0.9717 ms | result: [(17160,)]
 SEARCH players_random USING COVERING INDEX idx_test (team=?)
-DuckDB         5.90 ms | DROP INDEX idx_test
-SQLite        38.39 ms | DROP INDEX idx_test
+DuckDB   median time      5.90 ms | DROP INDEX idx_test
+SQLite   median time     38.39 ms | DROP INDEX idx_test
 
 team: 3.1429% selectivity: baseline
 SELECT COUNT(*) FROM players_random WHERE team = 'Qatar'
-DuckDB       7.4191 ms | result: [(34320,)]
+DuckDB   median time    7.4191 ms | result: [(34320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0079s │
 ╰─────────────────────╯
@@ -479,12 +479,12 @@ DuckDB       7.4191 ms | result: [(34320,)]
 
 SQLite     150.4103 ms | result: [(34320,)]
 SCAN players_random
-DuckDB       812.37 ms | CREATE INDEX idx_test ON players_random(team)
-SQLite       841.35 ms | CREATE INDEX idx_test ON players_random(team)
+DuckDB   median time    812.37 ms | CREATE INDEX idx_test ON players_random(team)
+SQLite   median time    841.35 ms | CREATE INDEX idx_test ON players_random(team)
 
 team: 3.1429% selectivity: indexed
 SELECT COUNT(*) FROM players_random WHERE team = 'Qatar'
-DuckDB       7.9218 ms | result: [(34320,)]
+DuckDB   median time    7.9218 ms | result: [(34320,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0088s │
 ╰─────────────────────╯
@@ -500,16 +500,16 @@ DuckDB       7.9218 ms | result: [(34320,)]
 │ 34,320 rows               10.0ms │
 ╰──────────────────────────────────╯
 
-SQLite       2.0502 ms | result: [(34320,)]
+SQLite   median time    2.0502 ms | result: [(34320,)]
 SEARCH players_random USING COVERING INDEX idx_test (team=?)
-DuckDB         4.78 ms | DROP INDEX idx_test
-SQLite        38.60 ms | DROP INDEX idx_test
+DuckDB   median time      4.78 ms | DROP INDEX idx_test
+SQLite   median time     38.60 ms | DROP INDEX idx_test
 
 === 4. Range selectivity ===
 
 0.0100% of rows: baseline
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 109
-DuckDB       6.2026 ms | result: [(109,)]
+DuckDB   median time    6.2026 ms | result: [(109,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0063s │
 ╰─────────────────────╯
@@ -530,7 +530,7 @@ SCAN players_random
 
 0.1000% of rows: baseline
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 1092
-DuckDB       5.6872 ms | result: [(1092,)]
+DuckDB   median time    5.6872 ms | result: [(1092,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0057s │
 ╰─────────────────────╯
@@ -551,7 +551,7 @@ SCAN players_random
 
 1.0000% of rows: baseline
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 10920
-DuckDB       6.2194 ms | result: [(10920,)]
+DuckDB   median time    6.2194 ms | result: [(10920,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0035s │
 ╰─────────────────────╯
@@ -572,7 +572,7 @@ SCAN players_random
 
 10.0000% of rows: baseline
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 109200
-DuckDB       6.9706 ms | result: [(109200,)]
+DuckDB   median time    6.9706 ms | result: [(109200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0089s │
 ╰─────────────────────╯
@@ -593,7 +593,7 @@ SCAN players_random
 
 50.0000% of rows: baseline
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 546000
-DuckDB       6.0009 ms | result: [(546000,)]
+DuckDB   median time    6.0009 ms | result: [(546000,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0033s │
 ╰─────────────────────╯
@@ -611,12 +611,12 @@ DuckDB       6.0009 ms | result: [(546000,)]
 
 SQLite     132.6376 ms | result: [(546000,)]
 SCAN players_random
-DuckDB       610.68 ms | CREATE INDEX idx_test ON players_random(record_id)
-SQLite       773.13 ms | CREATE INDEX idx_test ON players_random(record_id)
+DuckDB   median time    610.68 ms | CREATE INDEX idx_test ON players_random(record_id)
+SQLite   median time    773.13 ms | CREATE INDEX idx_test ON players_random(record_id)
 
 0.0100% of rows: indexed
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 109
-DuckDB       1.0284 ms | result: [(109,)]
+DuckDB   median time    1.0284 ms | result: [(109,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0010s │
 ╰─────────────────────╯
@@ -632,12 +632,12 @@ DuckDB       1.0284 ms | result: [(109,)]
 │ 109 rows                     0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.1039 ms | result: [(109,)]
+SQLite   median time    0.1039 ms | result: [(109,)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
 
 0.1000% of rows: indexed
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 1092
-DuckDB       1.3991 ms | result: [(1092,)]
+DuckDB   median time    1.3991 ms | result: [(1092,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0010s │
 ╰─────────────────────╯
@@ -653,12 +653,12 @@ DuckDB       1.3991 ms | result: [(1092,)]
 │ 1,092 rows                   0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.0422 ms | result: [(1092,)]
+SQLite   median time    0.0422 ms | result: [(1092,)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
 
 1.0000% of rows: indexed
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 10920
-DuckDB       6.1467 ms | result: [(10920,)]
+DuckDB   median time    6.1467 ms | result: [(10920,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0028s │
 ╰─────────────────────╯
@@ -674,12 +674,12 @@ DuckDB       6.1467 ms | result: [(10920,)]
 │ 10,920 rows                  0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.4299 ms | result: [(10920,)]
+SQLite   median time    0.4299 ms | result: [(10920,)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
 
 10.0000% of rows: indexed
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 109200
-DuckDB       4.8386 ms | result: [(109200,)]
+DuckDB   median time    4.8386 ms | result: [(109200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0033s │
 ╰─────────────────────╯
@@ -695,12 +695,12 @@ DuckDB       4.8386 ms | result: [(109200,)]
 │ 109,200 rows                 0µs │
 ╰──────────────────────────────────╯
 
-SQLite       2.2826 ms | result: [(109200,)]
+SQLite   median time    2.2826 ms | result: [(109200,)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
 
 50.0000% of rows: indexed
 SELECT COUNT(*) FROM players_random WHERE record_id BETWEEN 1 AND 546000
-DuckDB       7.5507 ms | result: [(546000,)]
+DuckDB   median time    7.5507 ms | result: [(546000,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0055s │
 ╰─────────────────────╯
@@ -716,16 +716,16 @@ DuckDB       7.5507 ms | result: [(546000,)]
 │ 546,000 rows                 0µs │
 ╰──────────────────────────────────╯
 
-SQLite      27.7990 ms | result: [(546000,)]
+SQLite   median time   27.7990 ms | result: [(546000,)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
-DuckDB         5.06 ms | DROP INDEX idx_test
-SQLite        26.65 ms | DROP INDEX idx_test
+DuckDB   median time      5.06 ms | DROP INDEX idx_test
+SQLite   median time     26.65 ms | DROP INDEX idx_test
 
 === 5. Index scan ===
 
 Single-column: baseline
 SELECT player_name, goals FROM players_random WHERE record_id = 546000
-DuckDB       6.8162 ms | result: [('Mothobi Mvala', 0)]
+DuckDB   median time    6.8162 ms | result: [('Mothobi Mvala', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0069s │
 ╰─────────────────────╯
@@ -740,12 +740,12 @@ DuckDB       6.8162 ms | result: [('Mothobi Mvala', 0)]
 
 SQLite     114.9748 ms | result: [('Mothobi Mvala', 0)]
 SCAN players_random
-DuckDB       644.27 ms | CREATE INDEX idx_test ON players_random(record_id)
-SQLite       804.49 ms | CREATE INDEX idx_test ON players_random(record_id)
+DuckDB   median time    644.27 ms | CREATE INDEX idx_test ON players_random(record_id)
+SQLite   median time    804.49 ms | CREATE INDEX idx_test ON players_random(record_id)
 
 Single-column: indexed
 SELECT player_name, goals FROM players_random WHERE record_id = 546000
-DuckDB       0.8132 ms | result: [('Mothobi Mvala', 0)]
+DuckDB   median time    0.8132 ms | result: [('Mothobi Mvala', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0008s │
 ╰─────────────────────╯
@@ -758,10 +758,10 @@ DuckDB       0.8132 ms | result: [('Mothobi Mvala', 0)]
 │ 1 row                        0µs │
 ╰──────────────────────────────────╯
 
-SQLite       0.0690 ms | result: [('Mothobi Mvala', 0)]
+SQLite   median time    0.0690 ms | result: [('Mothobi Mvala', 0)]
 SEARCH players_random USING INDEX idx_test (record_id=?)
-DuckDB         4.43 ms | DROP INDEX idx_test
-SQLite        34.49 ms | DROP INDEX idx_test
+DuckDB   median time      4.43 ms | DROP INDEX idx_test
+SQLite   median time     34.49 ms | DROP INDEX idx_test
 
 Composite: baseline
 SELECT COUNT(*) FROM players_random WHERE team = 'Qatar' AND age BETWEEN 25 AND 28
@@ -785,11 +785,11 @@ DuckDB      10.0101 ms | result: [(9240,)]
 SQLite     152.4804 ms | result: [(9240,)]
 SCAN players_random
 DuckDB      1265.85 ms | CREATE INDEX idx_test ON players_random(team, age)
-SQLite      1299.53 ms | CREATE INDEX idx_test ON players_random(team, age)
+SQLite   median time   1299.53 ms | CREATE INDEX idx_test ON players_random(team, age)
 
 Composite: indexed
 SELECT COUNT(*) FROM players_random WHERE team = 'Qatar' AND age BETWEEN 25 AND 28
-DuckDB       9.8075 ms | result: [(9240,)]
+DuckDB   median time    9.8075 ms | result: [(9240,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0046s │
 ╰─────────────────────╯
@@ -806,14 +806,14 @@ DuckDB       9.8075 ms | result: [(9240,)]
 │ 9,240 rows                        0µs │
 ╰───────────────────────────────────────╯
 
-SQLite       0.2401 ms | result: [(9240,)]
+SQLite   median time    0.2401 ms | result: [(9240,)]
 SEARCH players_random USING COVERING INDEX idx_test (team=? AND age>? AND age<?)
-DuckDB         4.96 ms | DROP INDEX idx_test
-SQLite        35.19 ms | DROP INDEX idx_test
+DuckDB   median time      4.96 ms | DROP INDEX idx_test
+SQLite   median time     35.19 ms | DROP INDEX idx_test
 
 Expression: baseline
 SELECT COUNT(*) FROM players_random WHERE lower(player_id) = 'p00001'
-DuckDB       8.3352 ms | result: [(680,)]
+DuckDB   median time    8.3352 ms | result: [(680,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0083s │
 ╰─────────────────────╯
@@ -831,12 +831,12 @@ DuckDB       8.3352 ms | result: [(680,)]
 
 SQLite     148.0145 ms | result: [(680,)]
 SCAN players_random
-DuckDB       449.96 ms | CREATE INDEX idx_test ON players_random(lower(player_id))
-SQLite       584.18 ms | CREATE INDEX idx_test ON players_random(lower(player_id))
+DuckDB   median time    449.96 ms | CREATE INDEX idx_test ON players_random(lower(player_id))
+SQLite   median time    584.18 ms | CREATE INDEX idx_test ON players_random(lower(player_id))
 
 Expression: indexed
 SELECT COUNT(*) FROM players_random WHERE lower(player_id) = 'p00001'
-DuckDB       1.8078 ms | result: [(680,)]
+DuckDB   median time    1.8078 ms | result: [(680,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0016s │
 ╰─────────────────────╯
@@ -852,16 +852,16 @@ DuckDB       1.8078 ms | result: [(680,)]
 │ 680 rows                         0µs │
 ╰──────────────────────────────────────╯
 
-SQLite       0.0422 ms | result: [(680,)]
+SQLite   median time    0.0422 ms | result: [(680,)]
 SEARCH players_random USING COVERING INDEX idx_test (<expr>=?)
-DuckDB         3.62 ms | DROP INDEX idx_test
-SQLite        18.95 ms | DROP INDEX idx_test
+DuckDB   median time      3.62 ms | DROP INDEX idx_test
+SQLite   median time     18.95 ms | DROP INDEX idx_test
 
 === 6. Covering indexes ===
 
 Baseline
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
-DuckDB       8.5711 ms | result: [('Kylian Griezmann', 0)]
+DuckDB   median time    8.5711 ms | result: [('Kylian Griezmann', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0061s │
 ╰─────────────────────╯
@@ -895,15 +895,15 @@ DuckDB       8.5711 ms | result: [('Kylian Griezmann', 0)]
 │ 10,920 rows                    0µs │
 ╰────────────────────────────────────╯
 
-SQLite      62.0065 ms | result: [('Kylian Griezmann', 0)]
+SQLite   median time   62.0065 ms | result: [('Kylian Griezmann', 0)]
 SCAN players_random
 USE TEMP B-TREE FOR ORDER BY
-DuckDB       546.71 ms | CREATE INDEX idx_test ON players_random(player_name)
-SQLite       552.51 ms | CREATE INDEX idx_test ON players_random(player_name)
+DuckDB   median time    546.71 ms | CREATE INDEX idx_test ON players_random(player_name)
+SQLite   median time    552.51 ms | CREATE INDEX idx_test ON players_random(player_name)
 
 player_name
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
-DuckDB       8.1664 ms | result: [('Kylian Griezmann', 0)]
+DuckDB   median time    8.1664 ms | result: [('Kylian Griezmann', 0)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0067s │
 ╰─────────────────────╯
@@ -937,13 +937,13 @@ DuckDB       8.1664 ms | result: [('Kylian Griezmann', 0)]
 │ 10,920 rows                    0µs │
 ╰────────────────────────────────────╯
 
-SQLite      61.7299 ms | result: [('Kylian Griezmann', 0)]
+SQLite   median time   61.7299 ms | result: [('Kylian Griezmann', 0)]
 SCAN players_random
 USE TEMP B-TREE FOR ORDER BY
-DuckDB         4.66 ms | DROP INDEX idx_test
-SQLite        23.28 ms | DROP INDEX idx_test
-DuckDB       779.87 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
-SQLite      1373.93 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
+DuckDB   median time      4.66 ms | DROP INDEX idx_test
+SQLite   median time     23.28 ms | DROP INDEX idx_test
+DuckDB   median time    779.87 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
+SQLite   median time   1373.93 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
 
 record_id, player_name, goals
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
@@ -981,16 +981,16 @@ DuckDB      22.2173 ms | result: [('Kylian Griezmann', 0)]
 │ 10,920 rows                 10.0ms │
 ╰────────────────────────────────────╯
 
-SQLite       9.4944 ms | result: [('Kylian Griezmann', 0)]
+SQLite   median time    9.4944 ms | result: [('Kylian Griezmann', 0)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
-DuckDB         8.49 ms | DROP INDEX idx_test
-SQLite        62.41 ms | DROP INDEX idx_test
+DuckDB   median time      8.49 ms | DROP INDEX idx_test
+SQLite   median time     62.41 ms | DROP INDEX idx_test
 
 === 7. Automatic indexes and joins ===
 
 Automatic indexes OFF
 SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id
-DuckDB       5.5831 ms | result: [(200,)]
+DuckDB   median time    5.5831 ms | result: [(200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0055s │
 ╰─────────────────────╯
@@ -1021,7 +1021,7 @@ SCAN p
 
 SQLite automatic indexes ON
 SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id
-DuckDB       6.7324 ms | result: [(200,)]
+DuckDB   median time    6.7324 ms | result: [(200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0059s │
 ╰─────────────────────╯
@@ -1053,7 +1053,7 @@ SEARCH p USING AUTOMATIC COVERING INDEX (record_id=?)
 
 SQLite automatic index vs DuckDB explicit index
 SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id
-DuckDB       7.4683 ms | result: [(200,)]
+DuckDB   median time    7.4683 ms | result: [(200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0060s │
 ╰─────────────────────╯
@@ -1082,12 +1082,12 @@ SQLite    8583.1241 ms | result: [(200,)]
 SCAN l
 BLOOM FILTER ON p (record_id=?)
 SEARCH p USING AUTOMATIC COVERING INDEX (record_id=?)
-DuckDB       638.58 ms | CREATE INDEX idx_test ON players_random(record_id)
-SQLite       857.49 ms | CREATE INDEX idx_test ON players_random(record_id)
+DuckDB   median time    638.58 ms | CREATE INDEX idx_test ON players_random(record_id)
+SQLite   median time    857.49 ms | CREATE INDEX idx_test ON players_random(record_id)
 
 Explicit join index
 SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id
-DuckDB       5.3792 ms | result: [(200,)]
+DuckDB   median time    5.3792 ms | result: [(200,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0057s │
 ╰─────────────────────╯
@@ -1112,46 +1112,46 @@ DuckDB       5.3792 ms | result: [(200,)]
 │ 200 rows                          0µs │
 ╰───────────────────────────────────────╯
 
-SQLite       0.0542 ms | result: [(200,)]
+SQLite   median time    0.0542 ms | result: [(200,)]
 SCAN l
 SEARCH p USING COVERING INDEX idx_test (record_id=?)
-DuckDB         3.05 ms | DROP INDEX idx_test
-SQLite        26.67 ms | DROP INDEX idx_test
-DuckDB         4.14 ms | DROP TABLE lookup_ids
-SQLite         4.76 ms | DROP TABLE lookup_ids
+DuckDB   median time      3.05 ms | DROP INDEX idx_test
+SQLite   median time     26.67 ms | DROP INDEX idx_test
+DuckDB   median time      4.14 ms | DROP TABLE lookup_ids
+SQLite   median time      4.76 ms | DROP TABLE lookup_ids
 
 === 8. Index maintenance ===
-DuckDB       613.74 ms | CREATE INDEX idx_write ON write_indexed(record_id)
-SQLite       783.29 ms | CREATE INDEX idx_write ON write_indexed(record_id)
-DuckDB        53.73 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
-SQLite       130.81 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
-DuckDB        10.19 ms | UPDATE write_plain SET record_id = record_id + 2184000 WHERE record_id > 1092000
-SQLite       134.74 ms | UPDATE write_plain SET record_id = record_id + 2184000 WHERE record_id > 1092000
-DuckDB         5.25 ms | DELETE FROM write_plain WHERE record_id > 2184000
-SQLite       120.64 ms | DELETE FROM write_plain WHERE record_id > 2184000
+DuckDB   median time    613.74 ms | CREATE INDEX idx_write ON write_indexed(record_id)
+SQLite   median time    783.29 ms | CREATE INDEX idx_write ON write_indexed(record_id)
+DuckDB   median time     53.73 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
+SQLite   median time    130.81 ms | INSERT INTO write_plain SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
+DuckDB   median time     10.19 ms | UPDATE write_plain SET record_id = record_id + 2184000 WHERE record_id > 1092000
+SQLite   median time    134.74 ms | UPDATE write_plain SET record_id = record_id + 2184000 WHERE record_id > 1092000
+DuckDB   median time      5.25 ms | DELETE FROM write_plain WHERE record_id > 2184000
+SQLite   median time    120.64 ms | DELETE FROM write_plain WHERE record_id > 2184000
 
 Final row count: write_plain
 SELECT COUNT(*) FROM write_plain
-DuckDB       0.8313 ms | result: [(1092000,)]
+DuckDB   median time    0.8313 ms | result: [(1092000,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0000s │
 ╰─────────────────────╯
 
-SQLite      45.2327 ms | result: [(1092000,)]
+SQLite   median time   45.2327 ms | result: [(1092000,)]
 SCAN write_plain
-DuckDB        54.33 ms | INSERT INTO write_indexed SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
-SQLite       151.05 ms | INSERT INTO write_indexed SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
-DuckDB        42.32 ms | UPDATE write_indexed SET record_id = record_id + 2184000 WHERE record_id > 1092000
-SQLite        31.04 ms | UPDATE write_indexed SET record_id = record_id + 2184000 WHERE record_id > 1092000
-DuckDB        10.07 ms | DELETE FROM write_indexed WHERE record_id > 2184000
-SQLite        16.71 ms | DELETE FROM write_indexed WHERE record_id > 2184000
+DuckDB   median time     54.33 ms | INSERT INTO write_indexed SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
+SQLite   median time    151.05 ms | INSERT INTO write_indexed SELECT record_id + 1092000, player_id, player_name, team, age, market_value_eur, goals FROM players_random WHERE record_id <= 10000
+DuckDB   median time     42.32 ms | UPDATE write_indexed SET record_id = record_id + 2184000 WHERE record_id > 1092000
+SQLite   median time     31.04 ms | UPDATE write_indexed SET record_id = record_id + 2184000 WHERE record_id > 1092000
+DuckDB   median time     10.07 ms | DELETE FROM write_indexed WHERE record_id > 2184000
+SQLite   median time     16.71 ms | DELETE FROM write_indexed WHERE record_id > 2184000
 
 Final row count: write_indexed
 SELECT COUNT(*) FROM write_indexed
-DuckDB       0.4405 ms | result: [(1092000,)]
+DuckDB   median time    0.4405 ms | result: [(1092000,)]
 ╭─ Summary ───────────╮
 │ Total Time: 0.0000s │
 ╰─────────────────────╯
 
-SQLite      13.9376 ms | result: [(1092000,)]
+SQLite   median time   13.9376 ms | result: [(1092000,)]
 SCAN write_indexed USING COVERING INDEX idx_write
