@@ -173,7 +173,7 @@ def main():
                 heading('6. Covering indexes')
                 query = f'SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND {max(1,n//100)} ORDER BY record_id'
                 test('Baseline', query)
-                for definition in ('player_name', 'record_id, player_name, goals'):
+                for definition in ('record_id', 'record_id, player_name, goals'):
                     change(dbs, f'CREATE INDEX idx_test ON players_random({definition})')
                     test(definition, query)
                     change(dbs, 'DROP INDEX idx_test')

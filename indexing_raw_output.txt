@@ -861,9 +861,9 @@ SQLite   median time     18.95 ms | DROP INDEX idx_test
 
 Baseline
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
-DuckDB   median time    8.5711 ms | result: [('Kylian Griezmann', 0)]
+DuckDB   median time     9.0133 ms | result: [('Kylian Griezmann', 0)]
 ╭─ Summary ───────────╮
-│ Total Time: 0.0061s │
+│ Total Time: 0.0071s │
 ╰─────────────────────╯
 ╭─ Projection ───────────────────────╮
 │ Projections: #0,                   │
@@ -895,17 +895,17 @@ DuckDB   median time    8.5711 ms | result: [('Kylian Griezmann', 0)]
 │ 10,920 rows                    0µs │
 ╰────────────────────────────────────╯
 
-SQLite   median time   62.0065 ms | result: [('Kylian Griezmann', 0)]
+SQLite   median time    63.1706 ms | result: [('Kylian Griezmann', 0)]
 SCAN players_random
 USE TEMP B-TREE FOR ORDER BY
-DuckDB   median time    546.71 ms | CREATE INDEX idx_test ON players_random(player_name)
-SQLite   median time    552.51 ms | CREATE INDEX idx_test ON players_random(player_name)
+DuckDB       355.32 ms | CREATE INDEX idx_test ON players_random(record_id)
+SQLite       448.12 ms | CREATE INDEX idx_test ON players_random(record_id)
 
-player_name
+record_id
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
-DuckDB   median time    8.1664 ms | result: [('Kylian Griezmann', 0)]
+DuckDB   median time     9.3974 ms | result: [('Kylian Griezmann', 0)]
 ╭─ Summary ───────────╮
-│ Total Time: 0.0067s │
+│ Total Time: 0.0075s │
 ╰─────────────────────╯
 ╭─ Projection ───────────────────────╮
 │ Projections: #0,                   │
@@ -937,19 +937,18 @@ DuckDB   median time    8.1664 ms | result: [('Kylian Griezmann', 0)]
 │ 10,920 rows                    0µs │
 ╰────────────────────────────────────╯
 
-SQLite   median time   61.7299 ms | result: [('Kylian Griezmann', 0)]
-SCAN players_random
-USE TEMP B-TREE FOR ORDER BY
-DuckDB   median time      4.66 ms | DROP INDEX idx_test
-SQLite   median time     23.28 ms | DROP INDEX idx_test
-DuckDB   median time    779.87 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
-SQLite   median time   1373.93 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
+SQLite   median time    49.4726 ms | result: [('Kylian Griezmann', 0)]
+SEARCH players_random USING INDEX idx_test (record_id>? AND record_id<?)
+DuckDB         3.94 ms | DROP INDEX idx_test
+SQLite        17.95 ms | DROP INDEX idx_test
+DuckDB       812.23 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
+SQLite       665.67 ms | CREATE INDEX idx_test ON players_random(record_id, player_name, goals)
 
 record_id, player_name, goals
 SELECT player_name, goals FROM players_random WHERE record_id BETWEEN 1 AND 10920 ORDER BY record_id
-DuckDB      22.2173 ms | result: [('Kylian Griezmann', 0)]
+DuckDB   median time     9.6070 ms | result: [('Kylian Griezmann', 0)]
 ╭─ Summary ───────────╮
-│ Total Time: 0.0133s │
+│ Total Time: 0.0069s │
 ╰─────────────────────╯
 ╭─ Projection ───────────────────────╮
 │ Projections: #0,                   │
@@ -978,13 +977,13 @@ DuckDB      22.2173 ms | result: [('Kylian Griezmann', 0)]
 │              player_name, goals    │
 │ Filters: record_id <= 10920        │
 │ Row Groups Scanned: 9 / 9          │
-│ 10,920 rows                 10.0ms │
+│ 10,920 rows                    0µs │
 ╰────────────────────────────────────╯
 
-SQLite   median time    9.4944 ms | result: [('Kylian Griezmann', 0)]
+SQLite   median time     4.5009 ms | result: [('Kylian Griezmann', 0)]
 SEARCH players_random USING COVERING INDEX idx_test (record_id>? AND record_id<?)
-DuckDB   median time      8.49 ms | DROP INDEX idx_test
-SQLite   median time     62.41 ms | DROP INDEX idx_test
+DuckDB         4.08 ms | DROP INDEX idx_test
+SQLite        28.77 ms | DROP INDEX idx_test
 
 === 7. Automatic indexes and joins ===
 
