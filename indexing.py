@@ -37,7 +37,7 @@ def compare(dbs, title, query, runs, plans):
     for engine, db in dbs.items():
         ms, rows = timed_query(db, query, runs)
         results.append(rows)
-        print(f'{engine:8} {ms:10.4f} ms | result: {rows[:1]}')
+        print(f'{engine:8} median time {ms:10.4f} ms | result: {rows[:1]}')
         if plans:
             print(plan(db, engine, query))
     if results[0] != results[1]:
