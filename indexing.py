@@ -1,4 +1,4 @@
-    #
+import csv
 import argparse
 import random
 import sqlite3
@@ -54,10 +54,28 @@ def change(dbs, sql):
 
 #create identical tables
 def load(dbs, table, rows):
-    for db in dbs.values():
-        db.execute(f'CREATE TABLE {table} {SCHEMA}')
-        db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)', rows)
-        db.commit()
+    with TemporaryDirectory() as folder:
+        csv_path = Path(folder) / 'data.csv'
+        # write to temp CSV
+        with open(csv_path, 'w', newline='', encoding='utf-8') as file:
+            writer = csv.writer(file)
+            writer.writerows(rows)
+        for engine, db in dbs.items():
+            print(f'Loading {table} into {engine}...', flush=True)
+            start = time.perf_counter()
+            db.execute(f'CREATE TABLE {table} {SCHEMA}')
+            if engine == 'DuckDB':
+                path = csv_path.as_posix().replace("'", "''")
+                db.execute(f"COPY {table} FROM '{path}' ""(FORMAT CSV, HEADER FALSE)")
+            else:
+                db.execute('BEGIN TRANSACTION')
+                db.executemany(f'INSERT INTO {table} VALUES (?,?,?,?,?,?,?)',rows)
+
+            db.commit()
+
+            elapsed = time.perf_counter() - start
+	
+            print(f'Completed in {elapsed:.2f} seconds', flush=True)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -163,7 +181,7 @@ def main():
 
                 heading('7. Automatic indexes and joins')
                 for db in dbs.values():
-                    db.execute(f'CREATE TABLE lookup_ids AS SELECT record_id FROM players_random WHERE record_id <= {min(500,n)}')
+                    db.execute(f'CREATE TABLE lookup_ids AS SELECT record_id FROM players_random WHERE record_id <= {min(200,n)}')
                     db.commit()
                 join = 'SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id'
                 test('Automatic indexes OFF', join)
