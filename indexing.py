@@ -163,7 +163,7 @@ def main():
 
                 heading('7. Automatic indexes and joins')
                 for db in dbs.values():
-                    db.execute(f'CREATE TABLE lookup_ids AS SELECT record_id FROM players_random WHERE record_id <= {min(5000,n)}')
+                    db.execute(f'CREATE TABLE lookup_ids AS SELECT record_id FROM players_random WHERE record_id <= {min(500,n)}')
                     db.commit()
                 join = 'SELECT COUNT(*) FROM lookup_ids l JOIN players_random p ON l.record_id = p.record_id'
                 test('Automatic indexes OFF', join)
