@@ -97,7 +97,6 @@ def main():
     #separate sorted version
     multi_rows = sorted(rows,key=lambda r: (r[5] is None,r[5] or 0,r[4] is None,r[4] or 0,r[0]))
     print(f'DuckDB {duckdb.__version__}; SQLite {sqlite3.sqlite_version}; {len(rows):,} rows per table')
-    print('Median query latency; milliseconds; temporary on-disk databases')
     with TemporaryDirectory() as folder:
         with duckdb.connect(str(Path(folder)/'bench.duckdb')) as duck:
             sqlite = sqlite3.connect(Path(folder)/'bench.db')
