@@ -46,29 +46,6 @@ def initialize_databases():
     for table in tpch_tables:
         df = db.execute(f"SELECT * FROM {table}").df()
         df.to_sql(table, sqlite_db, if_exists="replace", index=False)
-
-    #     # Create indexes on the SQLite database
-    #     sqlite_db.executescript("""
-
-    #     CREATE UNIQUE INDEX idx_region_pk ON region (r_regionkey);
-    #     CREATE UNIQUE INDEX idx_nation_pk ON nation (n_nationkey);
-    #     CREATE UNIQUE INDEX idx_supplier_pk ON supplier (s_suppkey);
-    #     CREATE UNIQUE INDEX idx_customer_pk ON customer (c_custkey);
-    #     CREATE UNIQUE INDEX idx_part_pk ON part (p_partkey);
-    #     CREATE UNIQUE INDEX idx_partsupp_pk ON partsupp (ps_partkey, ps_suppkey);
-    #     CREATE UNIQUE INDEX idx_orders_pk ON orders (o_orderkey);
-    #     CREATE UNIQUE INDEX idx_lineitem_pk ON lineitem (l_orderkey, l_linenumber);
-    #     CREATE INDEX idx_nation_regionkey ON nation (n_regionkey);
-    #     CREATE INDEX idx_supplier_nationkey ON supplier (s_nationkey);
-    #     CREATE INDEX idx_customer_nationkey ON customer (c_nationkey);
-    #     CREATE INDEX idx_lineitem_orderkey ON lineitem(l_orderkey);
-    #     CREATE INDEX idx_lineitem_partkey ON lineitem(l_partkey);
-    #     CREATE INDEX idx_lineitem_suppkey ON lineitem(l_suppkey);
-    #     CREATE INDEX idx_orders_custkey ON orders(o_custkey);
-    #     CREATE INDEX idx_partsupp_partkey ON partsupp(ps_partkey);
-    #     CREATE INDEX idx_partsupp_suppkey ON partsupp(ps_suppkey);
-    #     ANALYZE;
-    # """)
     return db, sqlite_db
 
 
