@@ -2,7 +2,7 @@
 Author: Christina
 
 Compares the performance of DuckDB and SQLite optimization for a set of TPC-H queries. 
-The script generates the TPC-H dataset, runs the queries on both databases, and collects performance metrics such as execution time, CPU time, peak memory usage, temporary disk usage, and intermediate rows processed. 
+The script generates the TPC-H dataset, runs the queries on both databases, and collects performance metrics. 
 The results are printed to the console and saved to a JSON file for further analysis.
 """
 
