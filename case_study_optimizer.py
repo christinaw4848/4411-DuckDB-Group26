@@ -1,3 +1,11 @@
+"""
+Author: Christina
+
+Compares the performance of DuckDB and SQLite optimization for a set of TPC-H queries. 
+The script generates the TPC-H dataset, runs the queries on both databases, and collects performance metrics such as execution time, CPU time, peak memory usage, temporary disk usage, and intermediate rows processed. 
+The results are printed to the console and saved to a JSON file for further analysis.
+"""
+
 import duckdb
 import sqlite3
 import time
@@ -7,6 +15,7 @@ import json
 import sys
 
 RESULTS_FILE = "case_study_performance_results.json"
+
 
 def initialize_databases():
     db = duckdb.connect("soccer_database.duckdb")
@@ -19,38 +28,47 @@ def initialize_databases():
         DROP TABLE IF EXISTS partsupp;
         DROP TABLE IF EXISTS region;
         DROP TABLE IF EXISTS supplier;""")
-    db.execute("CALL dbgen(sf = 0.5);") #~500MB of data
+    db.execute("CALL dbgen(sf = 0.5);")  # ~500MB of data
 
     # Copy the generated TPC-H tables to a SQLite database for comparison
-    tpch_tables = ["part", "supplier", "partsupp", "customer", "orders", "lineitem", "nation", "region"]
+    tpch_tables = [
+        "part",
+        "supplier",
+        "partsupp",
+        "customer",
+        "orders",
+        "lineitem",
+        "nation",
+        "region",
+    ]
     sqlite_db = sqlite3.connect("tpch_sf1.db")
 
     for table in tpch_tables:
         df = db.execute(f"SELECT * FROM {table}").df()
         df.to_sql(table, sqlite_db, if_exists="replace", index=False)
 
-#     # Create indexes on the SQLite database
-#     sqlite_db.executescript("""
-                            
-#     CREATE UNIQUE INDEX idx_region_pk ON region (r_regionkey);
-#     CREATE UNIQUE INDEX idx_nation_pk ON nation (n_nationkey);
-#     CREATE UNIQUE INDEX idx_supplier_pk ON supplier (s_suppkey);
-#     CREATE UNIQUE INDEX idx_customer_pk ON customer (c_custkey);
-#     CREATE UNIQUE INDEX idx_part_pk ON part (p_partkey);
-#     CREATE UNIQUE INDEX idx_partsupp_pk ON partsupp (ps_partkey, ps_suppkey);
-#     CREATE UNIQUE INDEX idx_orders_pk ON orders (o_orderkey);
-#     CREATE UNIQUE INDEX idx_lineitem_pk ON lineitem (l_orderkey, l_linenumber);
-#     CREATE INDEX idx_nation_regionkey ON nation (n_regionkey);
-#     CREATE INDEX idx_supplier_nationkey ON supplier (s_nationkey);
-#     CREATE INDEX idx_customer_nationkey ON customer (c_nationkey);
-#     CREATE INDEX idx_lineitem_orderkey ON lineitem(l_orderkey);
-#     CREATE INDEX idx_lineitem_partkey ON lineitem(l_partkey);
-#     CREATE INDEX idx_lineitem_suppkey ON lineitem(l_suppkey);
-#     CREATE INDEX idx_orders_custkey ON orders(o_custkey);
-#     CREATE INDEX idx_partsupp_partkey ON partsupp(ps_partkey);
-#     CREATE INDEX idx_partsupp_suppkey ON partsupp(ps_suppkey);
-#     ANALYZE;
-# """)
+    #     # Create indexes on the SQLite database
+    #     sqlite_db.executescript("""
+
+    #     CREATE UNIQUE INDEX idx_region_pk ON region (r_regionkey);
+    #     CREATE UNIQUE INDEX idx_nation_pk ON nation (n_nationkey);
+    #     CREATE UNIQUE INDEX idx_supplier_pk ON supplier (s_suppkey);
+    #     CREATE UNIQUE INDEX idx_customer_pk ON customer (c_custkey);
+    #     CREATE UNIQUE INDEX idx_part_pk ON part (p_partkey);
+    #     CREATE UNIQUE INDEX idx_partsupp_pk ON partsupp (ps_partkey, ps_suppkey);
+    #     CREATE UNIQUE INDEX idx_orders_pk ON orders (o_orderkey);
+    #     CREATE UNIQUE INDEX idx_lineitem_pk ON lineitem (l_orderkey, l_linenumber);
+    #     CREATE INDEX idx_nation_regionkey ON nation (n_regionkey);
+    #     CREATE INDEX idx_supplier_nationkey ON supplier (s_nationkey);
+    #     CREATE INDEX idx_customer_nationkey ON customer (c_nationkey);
+    #     CREATE INDEX idx_lineitem_orderkey ON lineitem(l_orderkey);
+    #     CREATE INDEX idx_lineitem_partkey ON lineitem(l_partkey);
+    #     CREATE INDEX idx_lineitem_suppkey ON lineitem(l_suppkey);
+    #     CREATE INDEX idx_orders_custkey ON orders(o_custkey);
+    #     CREATE INDEX idx_partsupp_partkey ON partsupp(ps_partkey);
+    #     CREATE INDEX idx_partsupp_suppkey ON partsupp(ps_suppkey);
+    #     ANALYZE;
+    # """)
     return db, sqlite_db
 
 
@@ -139,7 +157,9 @@ def performance_analysis(sql: str, connection, db_type: str, runs: int = 10) -> 
         "cpu_ms": avg_cpu_ms,
         "peak_mem_mb": peak_mem / (1024 * 1024) if peak_mem is not None else None,
         "temp_disk_mb": temp_disk / (1024 * 1024) if temp_disk is not None else None,
-        "intermediate_rows": int(intermediate_rows) if intermediate_rows is not None else None,
+        "intermediate_rows": (
+            int(intermediate_rows) if intermediate_rows is not None else None
+        ),
     }
 
 

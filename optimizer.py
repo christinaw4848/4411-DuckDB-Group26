@@ -1,9 +1,11 @@
 """
 Author: Christina
 
-Demonstrates the performance impact of various DuckDB optimizers by running queries with and without specific optimizers enabled. 
+Demonstrates the performance impact of various DuckDB optimizers by running queries with and without specific optimizers enabled.
 It measures execution time, peak memory usage, temporary disk usage, and intermediate row counts, providing a comparison of query performance before and after enabling optimizations.
+The results are printed to the console.
 """
+
 import duckdb
 import time
 import json
@@ -12,17 +14,21 @@ import tempfile
 
 TABLE = "players"
 
+
 # Helper function to get all built-in DuckDB optimizers except the ones specified
 def get_all_optimizers_except(db: duckdb.DuckDBPyConnection, allowed: list[str]) -> str:
     if not allowed:
-        return db.sql("SELECT string_agg(name, ',') FROM duckdb_optimizers()").fetchall()[0][0]
+        return db.sql(
+            "SELECT string_agg(name, ',') FROM duckdb_optimizers()"
+        ).fetchall()[0][0]
     allowed_str = ", ".join(f"'{opt}'" for opt in allowed)
     return db.sql(f"""
         SELECT string_agg(name, ',')
         FROM duckdb_optimizers()
         WHERE name NOT IN ({allowed_str})
     """).fetchall()[0][0]
-    
+
+
 # Analyze query performance with and without specified optimizers enabled
 def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
     db = duckdb.connect("soccer_database.duckdb", read_only=True)
@@ -31,12 +37,12 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
     db.execute("PRAGMA enable_optimizer;")
     db.execute("SET disabled_optimizers = '';")  # Reset to default
     if enabled_optimizers == "NONE":
-         db.execute("PRAGMA disable_optimizer;")
+        db.execute("PRAGMA disable_optimizer;")
     elif enabled_optimizers != "ALL":
         disabled_optimizers = get_all_optimizers_except(db, enabled_optimizers)
         db.execute(f"SET disabled_optimizers = '{disabled_optimizers}';")
 
-    db.execute("PRAGMA explain_output = 'optimized_only';")    
+    db.execute("PRAGMA explain_output = 'optimized_only';")
     plan = db.sql(f"EXPLAIN ANALYZE {sql}").fetchall()[0][1]
 
     # Measure execution time
@@ -45,7 +51,7 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
     for _ in range(runs):
         db.execute(sql).fetchall()
     avg_ms = ((time.perf_counter() - t0) / runs) * 1000
-    
+
     # Measure resource usage
     fd, profile_path = tempfile.mkstemp(suffix=".json")
     os.close(fd)
@@ -53,10 +59,10 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
         db.execute("PRAGMA enable_profiling = 'json';")
         db.execute("PRAGMA profiling_mode = 'detailed';")
         db.execute(f"PRAGMA profiling_output = '{profile_path}';")
-        
+
         db.execute(sql).fetchall()
         db.execute("PRAGMA disable_profiling;")
-        
+
         with open(profile_path, "r") as f:
             raw_prof = json.load(f)
     finally:
@@ -100,7 +106,7 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
     )
 
     db.close()
-    
+
     return {
         "plan": plan,
         "ms": avg_ms,
@@ -109,30 +115,39 @@ def performance_analysis(sql: str, enabled_optimizers, runs: int = 10) -> dict:
         "intermediate_rows": int(intermediate_rows),
     }
 
+
 # Print performance results for a given query, comparing measurements before and after enabling specific optimizers
 def print_results(title: str, sql: str, after_optimizers):
     print("=" * 50)
     print(f"Test: {title}")
-    
+
     before = performance_analysis(sql, enabled_optimizers="NONE")
     after = performance_analysis(sql, enabled_optimizers=after_optimizers)
 
     print(f"{'Metric':<24} | {'BEFORE (Off)':<15} | {'AFTER (On)':<15} | {'Change'}")
     print("-" * 72)
-    print(f"{'Average Latency (ms)':<24} | {before['ms']:>15.2f} | {after['ms']:>15.2f} | {before['ms']/max(after['ms'], 1e-6):.2f}x faster")
-    
-    buffer = after['peak_mem_mb'] - before['peak_mem_mb']
+    print(
+        f"{'Average Latency (ms)':<24} | {before['ms']:>15.2f} | {after['ms']:>15.2f} | {before['ms']/max(after['ms'], 1e-6):.2f}x faster"
+    )
+
+    buffer = after["peak_mem_mb"] - before["peak_mem_mb"]
     if buffer != 0:
-        print(f"{'Peak Buffer Memory (MB)':<24} | {before['peak_mem_mb']:>15.2f} | {after['peak_mem_mb']:>15.2f} | {after['peak_mem_mb'] - before['peak_mem_mb']:+.2f} MB")
-    
-    spill = after['temp_disk_mb'] - before['temp_disk_mb']
+        print(
+            f"{'Peak Buffer Memory (MB)':<24} | {before['peak_mem_mb']:>15.2f} | {after['peak_mem_mb']:>15.2f} | {after['peak_mem_mb'] - before['peak_mem_mb']:+.2f} MB"
+        )
+
+    spill = after["temp_disk_mb"] - before["temp_disk_mb"]
     if spill != 0:
-        print(f"{'Temp Disk Spill (MB)':<24} | {before['temp_disk_mb']:>15.2f} | {after['temp_disk_mb']:>15.2f} | {after['temp_disk_mb'] - before['temp_disk_mb']:+.2f} MB")
-    
-    rows = before['intermediate_rows'] - after['intermediate_rows']
+        print(
+            f"{'Temp Disk Spill (MB)':<24} | {before['temp_disk_mb']:>15.2f} | {after['temp_disk_mb']:>15.2f} | {after['temp_disk_mb'] - before['temp_disk_mb']:+.2f} MB"
+        )
+
+    rows = before["intermediate_rows"] - after["intermediate_rows"]
     if rows != 0:
-        print(f"{'Intermediate Rows':<24} | {before['intermediate_rows']:>15,d} | {after['intermediate_rows']:>15,d} | {before['intermediate_rows'] - after['intermediate_rows']:-,d}")
-    
+        print(
+            f"{'Intermediate Rows':<24} | {before['intermediate_rows']:>15,d} | {after['intermediate_rows']:>15,d} | {before['intermediate_rows'] - after['intermediate_rows']:-,d}"
+        )
+
     print("\n[Plan BEFORE]")
     print(before["plan"])
     print("\n[Plan AFTER]")
@@ -198,7 +213,7 @@ queries = {
             AND goals > 0
         ) p2 ON p1.tournament_stage = p2.tournament_stage
         WHERE p1.team = 'Spain' OR p1.team = 'Canada'
-    """,    
+    """,
     "Filter Pullup/Pushdown Example 2: ": f"""
         SELECT f.player_name, p.match_id, p.minutes_played, f.goals
         FROM {TABLE} AS p
@@ -207,7 +222,7 @@ queries = {
         WHERE f.position = 'Forward'
             AND f.player_id BETWEEN 'P00050' AND 'P00180'
             AND p.tournament_stage = 'Group Stage'
-    """,    
+    """,
 }
 
 for name, sql in queries.items():
@@ -239,7 +254,7 @@ queries = {
         FROM {TABLE}
         ) AS all_cols
     WHERE team = 'Brazil'
-    """,  
+    """,
     "All Optimizers Example 2: ": f"""
         SELECT p1.team, 
         AVG(p1.offensive_contribution + p1.defensive_contribution) AS avg_contribution
@@ -248,7 +263,7 @@ queries = {
         WHERE p1.tournament_rating > 5.0 AND p1.tournament_rating < 5.0
         GROUP BY p1.team
         ORDER BY avg_contribution DESC
-    """,   
+    """,
     "All Optimizers Example 3: ": f"""
         SELECT p1.player_name, p2.match_id, p3.team
         FROM {TABLE} AS p1
@@ -259,7 +274,7 @@ queries = {
             FROM {TABLE}
             WHERE team = 'Canada'
         ) AS p3 ON p2.team = p3.team;
-    """,  
+    """,
 }
 
 for name, sql in queries.items():

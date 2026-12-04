@@ -1,7 +1,12 @@
+"""
+Author: Christina
+
+Creates a database in SQLite identical to the DuckDB database created in duckdb_data.py.
+"""
+
 import csv
 import sqlite3
 from pathlib import Path
-
 
 base_dir = Path(__file__).resolve().parent
 db = sqlite3.connect(base_dir / "soccer_database.db")
@@ -188,6 +193,7 @@ cursor.execute("""
     )
 """)
 
+
 # Insert rows into the tables from CSV files
 def insert_rows(table, columns, rows):
     if not rows:
@@ -201,68 +207,157 @@ def insert_rows(table, columns, rows):
         values,
     )
 
+
 # Set the expected headers for each CSV file and validate them against the actual headers read from the files
 # Raise ValueError if the headers do not match the expected headers for each table
 record_headers, record_rows = read_csv("data/wc_records.csv")
 if set(record_headers or []) != {"Year", "Team"}:
-    raise ValueError("World Cup records CSV headers do not match: " + str(record_headers))
+    raise ValueError(
+        "World Cup records CSV headers do not match: " + str(record_headers)
+    )
 record_rows = [{"year": row["Year"], "team": row["Team"]} for row in record_rows]
 
 team_headers, team_rows = read_csv("data/2026WCteams.csv")
-team_columns = ["team", "group", "confederation", "host_nation", "world_cup_debut", "eliminated_round"]
+team_columns = [
+    "team",
+    "group",
+    "confederation",
+    "host_nation",
+    "world_cup_debut",
+    "eliminated_round",
+]
 if set(team_headers or []) != set(team_columns):
     raise ValueError("2026 teams CSV headers do not match: " + str(team_headers))
 
 match_headers, match_rows = read_csv("data/2026WCmatches.csv")
 match_columns = [
-    "match_id", "date", "stage", "group", "team_1", "team_2", "score_1",
-    "score_2", "winner", "decided_by_penalties", "notes",
+    "match_id",
+    "date",
+    "stage",
+    "group",
+    "team_1",
+    "team_2",
+    "score_1",
+    "score_2",
+    "winner",
+    "decided_by_penalties",
+    "notes",
 ]
 if set(match_headers or []) != set(match_columns):
     raise ValueError("2026 matches CSV headers do not match: " + str(match_headers))
 
 team_stats_headers, team_stats_rows = read_csv("data/wc2026_team_stats_combined.csv")
 team_stats_columns = [
-    "team", "goals", "assists", "attempts_at_goal", "attempts_on_target",
-    "attempts_off_target", "attempts_at_goal_conversion_rate_pc",
-    "attempts_inside_the_penalty_area", "attempts_outside_the_penalty_area",
-    "headed_attempts_at_goal", "xg", "xg_efficiency", "corners",
-    "possession_control_pc", "own_goals", "goals_conceded", "forced_turnovers",
-    "ball_recovery_time", "defensive_pressures_applied",
-    "defensive_pressures_directly_applied", "fouls_against", "fouls_for",
-    "yellow_cards", "red_cards", "indirect_red_cards", "offsides", "passes",
-    "passes_completed", "passing_accuracy_pc", "crosses", "crossing_accuracy_pc",
-    "take_ons_completed", "defensive_line_breaks_attempted",
-    "defensive_line_breaks_acc_pc", "switches_of_play_attempted",
-    "switches_of_play_acc_pc", "clean_sheets", "goalkeeper_goals_conceded",
-    "goalkeeper_saves", "goalkeeper_actions_inside_the_penalty_area",
-    "goalkeeper_actions_outside_the_penalty_area", "offers_to_receive",
-    "offers_in_behind", "offers_in_between", "offers_in_front",
-    "offers_inside_team_shape", "offers_outside_team_shape",
-    "receptions_in_behind", "receptions_between_midfield_and_defensive_line",
-    "receptions_under_pressure", "average_speed", "high_speed_running",
-    "sprints", "total_distance",
+    "team",
+    "goals",
+    "assists",
+    "attempts_at_goal",
+    "attempts_on_target",
+    "attempts_off_target",
+    "attempts_at_goal_conversion_rate_pc",
+    "attempts_inside_the_penalty_area",
+    "attempts_outside_the_penalty_area",
+    "headed_attempts_at_goal",
+    "xg",
+    "xg_efficiency",
+    "corners",
+    "possession_control_pc",
+    "own_goals",
+    "goals_conceded",
+    "forced_turnovers",
+    "ball_recovery_time",
+    "defensive_pressures_applied",
+    "defensive_pressures_directly_applied",
+    "fouls_against",
+    "fouls_for",
+    "yellow_cards",
+    "red_cards",
+    "indirect_red_cards",
+    "offsides",
+    "passes",
+    "passes_completed",
+    "passing_accuracy_pc",
+    "crosses",
+    "crossing_accuracy_pc",
+    "take_ons_completed",
+    "defensive_line_breaks_attempted",
+    "defensive_line_breaks_acc_pc",
+    "switches_of_play_attempted",
+    "switches_of_play_acc_pc",
+    "clean_sheets",
+    "goalkeeper_goals_conceded",
+    "goalkeeper_saves",
+    "goalkeeper_actions_inside_the_penalty_area",
+    "goalkeeper_actions_outside_the_penalty_area",
+    "offers_to_receive",
+    "offers_in_behind",
+    "offers_in_between",
+    "offers_in_front",
+    "offers_inside_team_shape",
+    "offers_outside_team_shape",
+    "receptions_in_behind",
+    "receptions_between_midfield_and_defensive_line",
+    "receptions_under_pressure",
+    "average_speed",
+    "high_speed_running",
+    "sprints",
+    "total_distance",
 ]
 team_stats_csv_columns = [
-    "Team", "Goals", "Assists", "AttemptsAtGoal", "AttemptsOnTarget",
-    "AttemptsOffTarget", "AttemptsAtGoalConversionRatePC",
-    "AttemptsInsideThePenaltyArea", "AttemptsOutsideThePenaltyArea",
-    "HeadedAttemptsAtGoal", "xG", "xGEfficiency", "Corners",
-    "PossessionControlPC", "OwnGoals", "GoalsConceded", "ForcedTurnovers",
-    "BallRecoveryTime", "DefensivePressuresApplied",
-    "DefensivePressuresDirectlyApplied", "FoulsAgainst", "FoulsFor",
-    "YellowCards", "RedCards", "IndirectRedCards", "Offsides", "Passes",
-    "PassesCompleted", "PassingAccuracyPC", "Crosses", "CrossingAccuracyPC",
-    "TakeOnsCompleted", "DefensiveLineBreaksAttempted",
-    "DefensiveLineBreaksAccPC", "SwitchesOfPlayAttempted",
-    "SwitchesOfPlayAccPC", "CleanSheets", "GoalsCondeded",
-    "GoalkeeperSaves", "GoalkeeperActionsInsideThePenaltyArea",
-    "GoalkeeperActionsOutsideThePenaltyArea", "OffersToReceive",
-    "OffersInBehind", "OffersInBetween", "OffersInFront",
-    "OffersInsideTeamShape", "OffersOutsideTeamShape",
-    "ReceptionsInBehind", "ReceptionsBetweenMidfieldAndDefensiveLine",
-    "ReceptionsUnderPressure", "AverageSpeed", "HighSpeedRunning",
-    "Sprints", "TotalDistance",
+    "Team",
+    "Goals",
+    "Assists",
+    "AttemptsAtGoal",
+    "AttemptsOnTarget",
+    "AttemptsOffTarget",
+    "AttemptsAtGoalConversionRatePC",
+    "AttemptsInsideThePenaltyArea",
+    "AttemptsOutsideThePenaltyArea",
+    "HeadedAttemptsAtGoal",
+    "xG",
+    "xGEfficiency",
+    "Corners",
+    "PossessionControlPC",
+    "OwnGoals",
+    "GoalsConceded",
+    "ForcedTurnovers",
+    "BallRecoveryTime",
+    "DefensivePressuresApplied",
+    "DefensivePressuresDirectlyApplied",
+    "FoulsAgainst",
+    "FoulsFor",
+    "YellowCards",
+    "RedCards",
+    "IndirectRedCards",
+    "Offsides",
+    "Passes",
+    "PassesCompleted",
+    "PassingAccuracyPC",
+    "Crosses",
+    "CrossingAccuracyPC",
+    "TakeOnsCompleted",
+    "DefensiveLineBreaksAttempted",
+    "DefensiveLineBreaksAccPC",
+    "SwitchesOfPlayAttempted",
+    "SwitchesOfPlayAccPC",
+    "CleanSheets",
+    "GoalsCondeded",
+    "GoalkeeperSaves",
+    "GoalkeeperActionsInsideThePenaltyArea",
+    "GoalkeeperActionsOutsideThePenaltyArea",
+    "OffersToReceive",
+    "OffersInBehind",
+    "OffersInBetween",
+    "OffersInFront",
+    "OffersInsideTeamShape",
+    "OffersOutsideTeamShape",
+    "ReceptionsInBehind",
+    "ReceptionsBetweenMidfieldAndDefensiveLine",
+    "ReceptionsUnderPressure",
+    "AverageSpeed",
+    "HighSpeedRunning",
+    "Sprints",
+    "TotalDistance",
 ]
 if team_stats_headers != team_stats_csv_columns:
     raise ValueError(
@@ -275,27 +370,85 @@ team_stats_rows = [
     for row in team_stats_rows
 ]
 
-player_headers, player_rows = read_csv("data/fifa_world_cup_2026_player_performance.csv")
+player_headers, player_rows = read_csv(
+    "data/fifa_world_cup_2026_player_performance.csv"
+)
 player_columns = [
-    "player_id", "player_name", "age", "nationality", "team", "jersey_number",
-    "position", "height_cm", "weight_kg", "preferred_foot", "club_name",
-    "market_value_eur", "match_id", "match_date", "stadium", "city",
-    "opponent_team", "tournament_stage", "match_result", "goals_team",
-    "goals_opponent", "minutes_played", "goals", "assists", "shots",
-    "shots_on_target", "expected_goals_xg", "expected_assists_xa", "key_passes",
-    "successful_passes", "total_passes", "pass_accuracy", "dribbles_attempted",
-    "successful_dribbles", "crosses", "successful_crosses", "tackles",
-    "interceptions", "clearances", "blocks", "aerial_duels_won",
-    "aerial_duels_lost", "recoveries", "defensive_actions", "fouls_committed",
-    "fouls_suffered", "yellow_cards", "red_cards", "offsides", "saves",
-    "save_percentage", "punches", "clean_sheet", "goals_conceded",
-    "penalty_saves", "distance_covered_km", "sprint_distance_km", "top_speed_kmh",
-    "accelerations", "decelerations", "stamina_score", "player_rating",
-    "performance_score", "offensive_contribution", "defensive_contribution",
-    "possession_impact", "pressure_resistance", "creativity_score",
-    "consistency_score", "clutch_performance_score", "total_goals_tournament",
-    "total_assists_tournament", "total_minutes_tournament",
-    "player_of_match_awards", "tournament_rating",
+    "player_id",
+    "player_name",
+    "age",
+    "nationality",
+    "team",
+    "jersey_number",
+    "position",
+    "height_cm",
+    "weight_kg",
+    "preferred_foot",
+    "club_name",
+    "market_value_eur",
+    "match_id",
+    "match_date",
+    "stadium",
+    "city",
+    "opponent_team",
+    "tournament_stage",
+    "match_result",
+    "goals_team",
+    "goals_opponent",
+    "minutes_played",
+    "goals",
+    "assists",
+    "shots",
+    "shots_on_target",
+    "expected_goals_xg",
+    "expected_assists_xa",
+    "key_passes",
+    "successful_passes",
+    "total_passes",
+    "pass_accuracy",
+    "dribbles_attempted",
+    "successful_dribbles",
+    "crosses",
+    "successful_crosses",
+    "tackles",
+    "interceptions",
+    "clearances",
+    "blocks",
+    "aerial_duels_won",
+    "aerial_duels_lost",
+    "recoveries",
+    "defensive_actions",
+    "fouls_committed",
+    "fouls_suffered",
+    "yellow_cards",
+    "red_cards",
+    "offsides",
+    "saves",
+    "save_percentage",
+    "punches",
+    "clean_sheet",
+    "goals_conceded",
+    "penalty_saves",
+    "distance_covered_km",
+    "sprint_distance_km",
+    "top_speed_kmh",
+    "accelerations",
+    "decelerations",
+    "stamina_score",
+    "player_rating",
+    "performance_score",
+    "offensive_contribution",
+    "defensive_contribution",
+    "possession_impact",
+    "pressure_resistance",
+    "creativity_score",
+    "consistency_score",
+    "clutch_performance_score",
+    "total_goals_tournament",
+    "total_assists_tournament",
+    "total_minutes_tournament",
+    "player_of_match_awards",
+    "tournament_rating",
 ]
 if set(player_headers or []) != set(player_columns):
     raise ValueError("Player performance CSV headers do not match the table schema")
@@ -320,7 +473,7 @@ insert_rows("players", player_columns, player_rows)
 cursor.execute("SELECT * FROM WorldCupRecords LIMIT 5")
 for row in cursor.fetchall():
     print(row)
-    
+
 cursor.execute("SELECT * FROM WorldCup2026Teams LIMIT 5")
 for row in cursor.fetchall():
     print(row)
@@ -328,7 +481,7 @@ for row in cursor.fetchall():
 cursor.execute("SELECT * FROM WorldCup2026Matches LIMIT 5")
 for row in cursor.fetchall():
     print(row)
-    
+
 cursor.execute("SELECT * FROM WorldCup2026TeamStats LIMIT 5")
 for row in cursor.fetchall():
     print(row)
