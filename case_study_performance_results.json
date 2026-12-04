@@ -8,7 +8,7 @@
       "intermediate_rows": 5792
     },
     "SQLite": {
-      "ms": 4232.565099990461,
+      "ms": 4832.565099990461,
       "cpu_ms": 4085.9375,
       "peak_mem_mb": null,
       "temp_disk_mb": null,

@@ -2,8 +2,8 @@
 Author: Christina
 
 Demonstrates the performance impact of various DuckDB optimizers by running queries with and without specific optimizers enabled.
-It measures execution time, peak memory usage, temporary disk usage, and intermediate row counts, providing a comparison of query performance before and after enabling optimizations.
-The results are printed to the console.
+It measures execution time, peak memory usage, temporary disk usage, and intermediate row counts, providing a comparison of 
+query performance before and after enabling optimizations. The results are printed to the console.
 """
 
 import duckdb
@@ -13,7 +13,6 @@ import os
 import tempfile
 
 TABLE = "players"
-
 
 # Helper function to get all built-in DuckDB optimizers except the ones specified
 def get_all_optimizers_except(db: duckdb.DuckDBPyConnection, allowed: list[str]) -> str:
